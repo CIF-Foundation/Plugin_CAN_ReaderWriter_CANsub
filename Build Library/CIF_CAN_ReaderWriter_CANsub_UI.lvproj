@@ -11,7 +11,7 @@
 		<Property Name="server.vi.callsEnabled" Type="Bool">true</Property>
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
-		<Item Name="CIF CAN_Writer_CANsub UI.lvlib" Type="Library" URL="../../UI/Plugin/CIF CAN_Writer_CANsub UI.lvlib"/>
+		<Item Name="CIF CAN_ReaderWriter_CANsub UI.lvlib" Type="Library" URL="../../UI/Plugin/CIF CAN_ReaderWriter_CANsub UI.lvlib"/>
 		<Item Name="CIF Build Actions.lvlib" Type="Library" URL="/&lt;vilib&gt;/CIF Foundation/CIF Core/CIFUtilities/Build Actions/CIF Build Actions.lvlib"/>
 		<Item Name="Dependencies" Type="Dependencies">
 			<Item Name="vi.lib" Type="Folder">
@@ -559,7 +559,7 @@
 			<Item Name="BuildMonitor_BuildItems_Close.vi" Type="VI" URL="/&lt;resource&gt;/Framework/Providers/Builds/BuildMonitor/BuildMonitor_BuildItems_Close.vi"/>
 			<Item Name="provcom_ProgressBar_GetErrorFromErrorWindow.vi" Type="VI" URL="/&lt;resource&gt;/Framework/Providers/Common/provcom_ProgressBar_GetErrorFromErrorWindow.vi"/>
 			<Item Name="_ChannelScriptingSupport.lvlib" Type="Library" URL="/&lt;resource&gt;/ChannelSupport/_ChannelScriptingSupport/_ChannelScriptingSupport.lvlib"/>
-			<Item Name="GetCAN_Writer_CANsubPathFromLib.vi" Type="VI" URL="/&lt;resource&gt;/ChannelSupport/_ChannelScriptingSupport/GetCAN_Writer_CANsubPathFromLib.vi"/>
+			<Item Name="GetCAN_ReaderWriter_CANsubPathFromLib.vi" Type="VI" URL="/&lt;resource&gt;/ChannelSupport/_ChannelScriptingSupport/GetCAN_ReaderWriter_CANsubPathFromLib.vi"/>
 			<Item Name="LV Config Read.vi" Type="VI" URL="/&lt;resource&gt;/dialog/lvconfig.llb/LV Config Read.vi"/>
 			<Item Name="LV Config Read String.vi" Type="VI" URL="/&lt;resource&gt;/dialog/lvconfig.llb/LV Config Read String.vi"/>
 			<Item Name="LV Config Read Pathlist.vi" Type="VI" URL="/&lt;resource&gt;/dialog/lvconfig.llb/LV Config Read Pathlist.vi"/>
@@ -589,11 +589,11 @@
 			<Item Name="provcom_IsDesktopTargetBehavior.vi" Type="VI" URL="/&lt;resource&gt;/Framework/Providers/Common/provcom_IsDesktopTargetBehavior.vi"/>
 			<Item Name="provcom_GetObjectItemFromProjectItem.vi" Type="VI" URL="/&lt;resource&gt;/Framework/Providers/Common/provcom_GetObjectItemFromProjectItem.vi"/>
 			<Item Name="provcom_CheckChannelControlConPane.vi" Type="VI" URL="/&lt;resource&gt;/Framework/Providers/Common/provcom_CheckChannelControlConPane.vi"/>
-			<Item Name="CAN_Writer_CANsub_Common.lvlib" Type="Library" URL="../../Common/CAN_Writer_CANsub_Common.lvlib"/>
-			<Item Name="CAN_Writer_CANsub_Plugin.lvclass" Type="LVClass" URL="../../Class/CAN_Writer_CANsub_Plugin.lvclass"/>
-			<Item Name="CanWriterCansub_server.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_server/CanWriterCansub_server.lvlib"/>
-			<Item Name="CAN_Writer_CANsub_Wrapper.lvlib" Type="Library" URL="../../Grpc/CAN_Writer_CANsub_wrapper/CAN_Writer_CANsub_Wrapper.lvlib"/>
-			<Item Name="CanWriterCansub_client.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_client/CanWriterCansub_client.lvlib"/>
+			<Item Name="CAN_ReaderWriter_CANsub_Common.lvlib" Type="Library" URL="../../Common/CAN_ReaderWriter_CANsub_Common.lvlib"/>
+			<Item Name="CAN_ReaderWriter_CANsub_Plugin.lvclass" Type="LVClass" URL="../../Class/CAN_ReaderWriter_CANsub_Plugin.lvclass"/>
+			<Item Name="CanReaderWriterCansub_server.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_server/CanReaderWriterCansub_server.lvlib"/>
+			<Item Name="CAN_ReaderWriter_CANsub_Wrapper.lvlib" Type="Library" URL="../../Grpc/CAN_Writer_CANsub_wrapper/CAN_ReaderWriter_CANsub_Wrapper.lvlib"/>
+			<Item Name="CanReaderWriterCansub_client.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_client/CanReaderWriterCansub_client.lvlib"/>
 		</Item>
 		<Item Name="Build Specifications" Type="Build">
 			<Item Name="UI Plugin" Type="Packed Library">
@@ -602,7 +602,7 @@
 				<Property Name="Bld_buildSpecName" Type="Str">UI Plugin</Property>
 				<Property Name="Bld_excludeLibraryItems" Type="Bool">true</Property>
 				<Property Name="Bld_excludePolymorphicVIs" Type="Bool">true</Property>
-				<Property Name="Bld_localDestDir" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_Writer_CANsubPlugin/UI</Property>
+				<Property Name="Bld_localDestDir" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_ReaderWriter_CANsubPlugin/UI</Property>
 				<Property Name="Bld_modifyLibraryFile" Type="Bool">true</Property>
 				<Property Name="Bld_postActionVIID" Type="Ref">/My Computer/CIF Build Actions.lvlib/Core/UI Post-Build Action.vi</Property>
 				<Property Name="Bld_preActionVIID" Type="Ref">/My Computer/CIF Build Actions.lvlib/Core/UI Pre-Build Action.vi</Property>
@@ -611,20 +611,20 @@
 				<Property Name="Bld_version.major" Type="UInt">1</Property>
 				<Property Name="Bld_version.minor" Type="UInt">0</Property>
 				<Property Name="Bld_version.patch" Type="UInt">0</Property>
-				<Property Name="Destination[0].destName" Type="Str">CIF_CAN_Writer_CANsub_UI.lvlibp</Property>
-				<Property Name="Destination[0].path" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_Writer_CANsubPlugin/UI/NI_AB_PROJECTNAME.lvlibp</Property>
+				<Property Name="Destination[0].destName" Type="Str">CIF_CAN_ReaderWriter_CANsub_UI.lvlibp</Property>
+				<Property Name="Destination[0].path" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_ReaderWriter_CANsubPlugin/UI/NI_AB_PROJECTNAME.lvlibp</Property>
 				<Property Name="Destination[0].path.type" Type="Str">&lt;none&gt;</Property>
 				<Property Name="Destination[0].preserveHierarchy" Type="Bool">true</Property>
 				<Property Name="Destination[0].type" Type="Str">App</Property>
 				<Property Name="Destination[1].destName" Type="Str">Support Directory</Property>
-				<Property Name="Destination[1].path" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_Writer_CANsubPlugin/UI</Property>
+				<Property Name="Destination[1].path" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_ReaderWriter_CANsubPlugin/UI</Property>
 				<Property Name="Destination[1].path.type" Type="Str">&lt;none&gt;</Property>
 				<Property Name="DestinationCount" Type="Int">2</Property>
 				<Property Name="PackedLib_callersAdapt" Type="Bool">true</Property>
 				<Property Name="Source[0].itemID" Type="Str">{52F705A6-C370-4F6A-9764-CC1525B9F8A7}</Property>
 				<Property Name="Source[0].type" Type="Str">Container</Property>
 				<Property Name="Source[1].destinationIndex" Type="Int">0</Property>
-				<Property Name="Source[1].itemID" Type="Ref">/My Computer/CIF CAN_Writer_CANsub UI.lvlib</Property>
+				<Property Name="Source[1].itemID" Type="Ref">/My Computer/CIF CAN_ReaderWriter_CANsub UI.lvlib</Property>
 				<Property Name="Source[1].Library.allowMissingMembers" Type="Bool">true</Property>
 				<Property Name="Source[1].Library.atomicCopy" Type="Bool">true</Property>
 				<Property Name="Source[1].Library.LVLIBPtopLevel" Type="Bool">true</Property>
@@ -639,7 +639,7 @@
 				<Property Name="TgtF_legalCopyright" Type="Str">Copyright © 2025 CIF Foundation</Property>
 				<Property Name="TgtF_productName" Type="Str">UI Plugin</Property>
 				<Property Name="TgtF_targetfileGUID" Type="Str">{F7659C57-F4CE-491C-8E27-3332458AFB6A}</Property>
-				<Property Name="TgtF_targetfileName" Type="Str">CIF_CAN_Writer_CANsub_UI.lvlibp</Property>
+				<Property Name="TgtF_targetfileName" Type="Str">CIF_CAN_ReaderWriter_CANsub_UI.lvlibp</Property>
 				<Property Name="TgtF_versionIndependent" Type="Bool">true</Property>
 			</Item>
 			<Item Name="UI Plugin Versioned" Type="Packed Library">
@@ -648,7 +648,7 @@
 				<Property Name="Bld_buildSpecName" Type="Str">UI Plugin Versioned</Property>
 				<Property Name="Bld_excludeLibraryItems" Type="Bool">true</Property>
 				<Property Name="Bld_excludePolymorphicVIs" Type="Bool">true</Property>
-				<Property Name="Bld_localDestDir" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_Writer_CANsubPlugin/UI</Property>
+				<Property Name="Bld_localDestDir" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_ReaderWriter_CANsubPlugin/UI</Property>
 				<Property Name="Bld_modifyLibraryFile" Type="Bool">true</Property>
 				<Property Name="Bld_postActionVIID" Type="Ref">/My Computer/CIF Build Actions.lvlib/Core/Versioned UI Post-Build Action.vi</Property>
 				<Property Name="Bld_previewCacheID" Type="Str">{1E1BA232-7E6D-4D0F-AA4F-FFBBE32B88C6}</Property>
@@ -656,20 +656,20 @@
 				<Property Name="Bld_version.major" Type="UInt">1</Property>
 				<Property Name="Bld_version.minor" Type="UInt">0</Property>
 				<Property Name="Bld_version.patch" Type="UInt">0</Property>
-				<Property Name="Destination[0].destName" Type="Str">CIF CAN_Writer_CANsub UI.1.0.0.lvlibp</Property>
-				<Property Name="Destination[0].path" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_Writer_CANsubPlugin/UI/CIF CAN_Writer_CANsub UI.1.0.0.lvlibp</Property>
+				<Property Name="Destination[0].destName" Type="Str">CIF CAN_ReaderWriter_CANsub UI.1.0.0.lvlibp</Property>
+				<Property Name="Destination[0].path" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_ReaderWriter_CANsubPlugin/UI/CIF CAN_ReaderWriter_CANsub UI.1.0.0.lvlibp</Property>
 				<Property Name="Destination[0].path.type" Type="Str">&lt;none&gt;</Property>
 				<Property Name="Destination[0].preserveHierarchy" Type="Bool">true</Property>
 				<Property Name="Destination[0].type" Type="Str">App</Property>
 				<Property Name="Destination[1].destName" Type="Str">Support Directory</Property>
-				<Property Name="Destination[1].path" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_Writer_CANsubPlugin/UI</Property>
+				<Property Name="Destination[1].path" Type="Path">/C/Users/Public/Documents/CIF/builds/CAN_ReaderWriter_CANsubPlugin/UI</Property>
 				<Property Name="Destination[1].path.type" Type="Str">&lt;none&gt;</Property>
 				<Property Name="DestinationCount" Type="Int">2</Property>
 				<Property Name="PackedLib_callersAdapt" Type="Bool">true</Property>
 				<Property Name="Source[0].itemID" Type="Str">{55EE448A-8025-4D7D-9A87-2E04AE246AA5}</Property>
 				<Property Name="Source[0].type" Type="Str">Container</Property>
 				<Property Name="Source[1].destinationIndex" Type="Int">0</Property>
-				<Property Name="Source[1].itemID" Type="Ref">/My Computer/CIF CAN_Writer_CANsub UI.lvlib</Property>
+				<Property Name="Source[1].itemID" Type="Ref">/My Computer/CIF CAN_ReaderWriter_CANsub UI.lvlib</Property>
 				<Property Name="Source[1].Library.allowMissingMembers" Type="Bool">true</Property>
 				<Property Name="Source[1].Library.atomicCopy" Type="Bool">true</Property>
 				<Property Name="Source[1].Library.LVLIBPtopLevel" Type="Bool">true</Property>
@@ -682,7 +682,7 @@
 				<Property Name="TgtF_legalCopyright" Type="Str">Copyright © 2025 CIF Foundation</Property>
 				<Property Name="TgtF_productName" Type="Str">UI Plugin Versioned</Property>
 				<Property Name="TgtF_targetfileGUID" Type="Str">{B0BA265F-1701-4826-B8CA-5C9F74FC0E2A}</Property>
-				<Property Name="TgtF_targetfileName" Type="Str">CIF CAN_Writer_CANsub UI.1.0.0.lvlibp</Property>
+				<Property Name="TgtF_targetfileName" Type="Str">CIF CAN_ReaderWriter_CANsub UI.1.0.0.lvlibp</Property>
 				<Property Name="TgtF_versionIndependent" Type="Bool">true</Property>
 			</Item>
 		</Item>

@@ -14,23 +14,23 @@
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
 		<Item Name="UI" Type="Folder">
-			<Item Name="CIF CAN_Writer_CANsub UI.lvlib" Type="Library" URL="../../UI/Plugin/CIF CAN_Writer_CANsub UI.lvlib"/>
+			<Item Name="CIF CAN_ReaderWriter_CANsub UI.lvlib" Type="Library" URL="../../UI/Plugin/CIF CAN_ReaderWriter_CANsub UI.lvlib"/>
 		</Item>
 		<Item Name="Test Helpers" Type="Folder">
-			<Item Name="CAN_Writer_CANsub_Test_Helpers.lvlib" Type="Library" URL="../Test Helpers/CAN_Writer_CANsub_Test_Helpers.lvlib"/>
+			<Item Name="CAN_ReaderWriter_CANsub_Test_Helpers.lvlib" Type="Library" URL="../Test Helpers/CAN_ReaderWriter_CANsub_Test_Helpers.lvlib"/>
 			<Item Name="Read CAN.vi" Type="VI" URL="../Test Helpers/Read CAN.vi"/>
 		</Item>
 		<Item Name="Plugin gRPC" Type="Folder">
-			<Item Name="CAN_Writer_CANsub_Wrapper.lvlib" Type="Library" URL="../../Grpc/CAN_Writer_CANsub_wrapper/CAN_Writer_CANsub_Wrapper.lvlib"/>
-			<Item Name="CanWriterCansub_server.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_server/CanWriterCansub_server.lvlib"/>
-			<Item Name="CanWriterCansub_client.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_client/CanWriterCansub_client.lvlib"/>
+			<Item Name="CAN_ReaderWriter_CANsub_Wrapper.lvlib" Type="Library" URL="../../Grpc/CAN_Writer_CANsub_wrapper/CAN_ReaderWriter_CANsub_Wrapper.lvlib"/>
+			<Item Name="CanReaderWriterCansub_server.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_server/CanReaderWriterCansub_server.lvlib"/>
+			<Item Name="CanReaderWriterCansub_client.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_client/CanReaderWriterCansub_client.lvlib"/>
 		</Item>
 		<Item Name="Instructions" Type="Folder">
 			<Item Name="Out of Band Communication Instructions.docx" Type="Document" URL="../../Callable Library/Documentation/Out of Band Communication Instructions.docx"/>
 		</Item>
-		<Item Name="CAN_Writer_CANsub_Plugin.lvlib" Type="Library" URL="../../Callable Library/CAN_Writer_CANsub_Plugin.lvlib"/>
-		<Item Name="CAN_Writer_CANsub_Common.lvlib" Type="Library" URL="../../Common/CAN_Writer_CANsub_Common.lvlib"/>
-		<Item Name="CAN_Writer_CANsub_Plugin.lvclass" Type="LVClass" URL="../../Class/CAN_Writer_CANsub_Plugin.lvclass"/>
+		<Item Name="CAN_ReaderWriter_CANsub_Plugin.lvlib" Type="Library" URL="../../Callable Library/CAN_ReaderWriter_CANsub_Plugin.lvlib"/>
+		<Item Name="CAN_ReaderWriter_CANsub_Common.lvlib" Type="Library" URL="../../Common/CAN_ReaderWriter_CANsub_Common.lvlib"/>
+		<Item Name="CAN_ReaderWriter_CANsub_Plugin.lvclass" Type="LVClass" URL="../../Class/CAN_ReaderWriter_CANsub_Plugin.lvclass"/>
 		<Item Name="Dependencies" Type="Dependencies"/>
 		<Item Name="Build Specifications" Type="Build"/>
 	</Item>

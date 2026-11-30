@@ -1,6 +1,6 @@
-# Plugin_CAN_Writer_CANsub
+# Plugin_CAN_ReaderWriter_CANsub
 
-CIF plugin that writes CAN frames to CCS CANsub interfaces. The plugin class, gRPC service, and UI are in this repository.
+CIF plugin that reads and writes CAN frames on the same channel of a CSS Electronics CANsub interface. The plugin class, gRPC service, and UI are in this repository.
 
 The read and write API comes from [CAN_RW_Core](https://github.com/CIF-Foundation/CAN_RW_Core) and [CAN_RW_CANsub](https://github.com/CIF-Foundation/CAN_RW_CANsub).
 
@@ -10,9 +10,9 @@ Open the LabVIEW projects in [`Build Library/`](Build%20Library/):
 
 | Project | Output |
 | --- | --- |
-| `CAN_Writer_CANsub_BuildWin.lvproj` | Windows plugin packed library |
-| `CAN_Writer_CANsub_BuildRT.lvproj` | Real-time plugin packed library |
-| `CIF_CAN_Writer_CANsub_UI.lvproj` | Plugin UI packed library |
+| `CAN_ReaderWriter_CANsub_BuildWin.lvproj` | Windows plugin packed library |
+| `CAN_ReaderWriter_CANsub_BuildRT.lvproj` | Real-time plugin packed library |
+| `CIF_CAN_ReaderWriter_CANsub_UI.lvproj` | Plugin UI packed library |
 
 The gRPC service definition is [`Grpc/proto/cif_can_writer_cansub_plugin.proto`](Grpc/proto/cif_can_writer_cansub_plugin.proto).
 

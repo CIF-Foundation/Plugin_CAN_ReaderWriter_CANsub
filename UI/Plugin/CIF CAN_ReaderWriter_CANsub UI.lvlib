@@ -15,6 +15,6 @@
 	<Item Name="Typedef" Type="Folder">
 		<Item Name="UI CAN Message Input.ctl" Type="VI" URL="../Typedef/UI CAN Message Input.ctl"/>
 	</Item>
-	<Item Name="CIF CAN_Writer_CANsub UI.vi" Type="VI" URL="../CIF CAN_Writer_CANsub UI.vi"/>
+	<Item Name="CIF CAN_ReaderWriter_CANsub UI.vi" Type="VI" URL="../CIF CAN_ReaderWriter_CANsub UI.vi"/>
 	<Item Name="UI Subpanel.vi" Type="VI" URL="../UI Subpanel.vi"/>
 </Library>

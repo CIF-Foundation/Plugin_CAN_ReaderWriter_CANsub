@@ -22,8 +22,8 @@
 		</Item>
 		<Item Name="Plugin gRPC" Type="Folder">
 			<Item Name="CAN_ReaderWriter_CANsub_Wrapper.lvlib" Type="Library" URL="../../Grpc/CAN_Writer_CANsub_wrapper/CAN_ReaderWriter_CANsub_Wrapper.lvlib"/>
-			<Item Name="CanReaderWriterCansub_server.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_server/CanReaderWriterCansub_server.lvlib"/>
-			<Item Name="CanReaderWriterCansub_client.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_client/CanReaderWriterCansub_client.lvlib"/>
+			<Item Name="CanReaderWriterCansub_server.lvlib" Type="Library" URL="../../Grpc/CanReaderWriterCansub_server/CanReaderWriterCansub_server.lvlib"/>
+			<Item Name="CanReaderWriterCansub_client.lvlib" Type="Library" URL="../../Grpc/CanReaderWriterCansub_client/CanReaderWriterCansub_client.lvlib"/>
 		</Item>
 		<Item Name="Instructions" Type="Folder">
 			<Item Name="Out of Band Communication Instructions.docx" Type="Document" URL="../../Callable Library/Documentation/Out of Band Communication Instructions.docx"/>

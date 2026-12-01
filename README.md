@@ -14,7 +14,7 @@ Open the LabVIEW projects in [`Build Library/`](Build%20Library/):
 | `CAN_ReaderWriter_CANsub_BuildRT.lvproj` | Real-time plugin packed library |
 | `CIF_CAN_ReaderWriter_CANsub_UI.lvproj` | Plugin UI packed library |
 
-The gRPC service definition is [`Grpc/proto/cif_can_writer_cansub_plugin.proto`](Grpc/proto/cif_can_writer_cansub_plugin.proto).
+The gRPC service definition is [`Grpc/proto/cif_can_readerwriter_cansub_plugin.proto`](Grpc/proto/cif_can_readerwriter_cansub_plugin.proto).
 
 ## Repository Layout
 

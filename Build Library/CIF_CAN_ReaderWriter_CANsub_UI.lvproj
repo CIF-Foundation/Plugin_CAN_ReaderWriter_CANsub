@@ -591,9 +591,9 @@
 			<Item Name="provcom_CheckChannelControlConPane.vi" Type="VI" URL="/&lt;resource&gt;/Framework/Providers/Common/provcom_CheckChannelControlConPane.vi"/>
 			<Item Name="CAN_ReaderWriter_CANsub_Common.lvlib" Type="Library" URL="../../Common/CAN_ReaderWriter_CANsub_Common.lvlib"/>
 			<Item Name="CAN_ReaderWriter_CANsub_Plugin.lvclass" Type="LVClass" URL="../../Class/CAN_ReaderWriter_CANsub_Plugin.lvclass"/>
-			<Item Name="CanReaderWriterCansub_server.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_server/CanReaderWriterCansub_server.lvlib"/>
+			<Item Name="CanReaderWriterCansub_server.lvlib" Type="Library" URL="../../Grpc/CanReaderWriterCansub_server/CanReaderWriterCansub_server.lvlib"/>
 			<Item Name="CAN_ReaderWriter_CANsub_Wrapper.lvlib" Type="Library" URL="../../Grpc/CAN_Writer_CANsub_wrapper/CAN_ReaderWriter_CANsub_Wrapper.lvlib"/>
-			<Item Name="CanReaderWriterCansub_client.lvlib" Type="Library" URL="../../Grpc/CanWriterCansub_client/CanReaderWriterCansub_client.lvlib"/>
+			<Item Name="CanReaderWriterCansub_client.lvlib" Type="Library" URL="../../Grpc/CanReaderWriterCansub_client/CanReaderWriterCansub_client.lvlib"/>
 		</Item>
 		<Item Name="Build Specifications" Type="Build">
 			<Item Name="UI Plugin" Type="Packed Library">

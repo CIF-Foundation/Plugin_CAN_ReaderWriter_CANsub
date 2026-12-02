@@ -10,8 +10,13 @@
 	<Item Name="SubVIs" Type="Folder">
 		<Item Name="Create Test Channels.vi" Type="VI" URL="../SubVIs/Create Test Channels.vi"/>
 		<Item Name="Invert Channel Direction.vi" Type="VI" URL="../SubVIs/Invert Channel Direction.vi"/>
+		<Item Name="Latency Summary.vi" Type="VI" URL="../SubVIs/Latency Summary.vi"/>
 		<Item Name="Link Test Channels.vi" Type="VI" URL="../SubVIs/Link Test Channels.vi"/>
 	</Item>
+	<Item Name="Typedefs" Type="Folder">
+		<Item Name="Latency Summary.ctl" Type="VI" URL="../Typedef/Latency Summary.ctl"/>
+	</Item>
 	<Item Name="Channel Read Write.vi" Type="VI" URL="../Channel Read Write.vi"/>
+	<Item Name="Latency ReaderWriter.vi" Type="VI" URL="../Latency ReaderWriter.vi"/>
 	<Item Name="Latency Writer.vi" Type="VI" URL="../Latency Writer.vi"/>
 </Library>

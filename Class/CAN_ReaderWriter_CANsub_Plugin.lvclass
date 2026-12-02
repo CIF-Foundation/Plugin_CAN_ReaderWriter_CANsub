@@ -317,6 +317,16 @@
 		</Item>
 	</Item>
 	<Item Name="SubVIs" Type="Folder">
+		<Item Name="Service RX.vi" Type="VI" URL="../SubVIs/Service RX.vi">
+			<Property Name="NI.ClassItem.ConnectorPane" Type="Bin">)1#!!!!!!!)!"1!&amp;!!!-!%!!!@````]!!!!"!!%!!!':!!!!#Q!-1#%'=X2B&gt;(6T!!!,1!-!"'.P:'5!!""!-0````]'=W^V=G.F!!!71&amp;!!!Q!!!!%!!AFF=H*P=C"P&gt;81!"!!!!"*!)1RG=G&amp;N:8-A=G6B:$]!!&amp;:!=!!?!!!I*E."4F^3:7&amp;E:8*8=GFU:8*@1U&amp;/=X6C8V"M&gt;7&gt;J&lt;CZM&gt;G.M98.T!!!C1U&amp;/8V*F972F=F&gt;S;82F=F^$15ZT&gt;7*@5'RV:WFO)'^V&gt;!!!)%"1!!-!!!!"!!)4:8*S&lt;X)A;7YA+'ZP)'6S=G^S+1!41!-!$(2J&lt;76P&gt;81A+'VT+1!!6%"Q!"Y!!#AG1U&amp;/8V*F972F=F&gt;S;82F=F^$15ZT&gt;7*@5'RV:WFO,GRW9WRB=X-!!#&amp;$15Z@5G6B:'6S6X*J&gt;'6S8U."4H.V9F^1&lt;(6H;7YA;7Y!91$Q!!Q!!Q!%!!5!"A!%!!1!"!!%!!=!"!!)!!E$!!"Y!!!.#!!!!!!!!!E!!!!.#Q!!!!!!!!!!!!!!!!!!!!!!!!A!!!!!!!!!#!!!!"!!!!U!!!!-!!!!!!!!!!!!!!%!#A!!!!!</Property>
+			<Property Name="NI.ClassItem.ExecutionSystem" Type="Int">-1</Property>
+			<Property Name="NI.ClassItem.Flags" Type="Int">16777216</Property>
+			<Property Name="NI.ClassItem.IsStaticMethod" Type="Bool">true</Property>
+			<Property Name="NI.ClassItem.MethodScope" Type="UInt">2</Property>
+			<Property Name="NI.ClassItem.Priority" Type="Int">1</Property>
+			<Property Name="NI.ClassItem.State" Type="Int">1342709776</Property>
+			<Property Name="NI.LibItem.Scope" Type="Int">2</Property>
+		</Item>
 		<Item Name="Refresh Statistics.vi" Type="VI" URL="../SubVIs/Refresh Statistics.vi">
 			<Property Name="NI.ClassItem.ConnectorPane" Type="Bin">)1#!!!!!!!)!"1!&amp;!!!-!%!!!@````]!!!!"!!%!!!$N!!!!"!!%!!!!1%"Q!"Y!!#AG1U&amp;/8V*F972F=F&gt;S;82F=F^$15ZT&gt;7*@5'RV:WFO,GRW9WRB=X-!!!V$35:1&lt;(6H;7YA&lt;X6U!%"!=!!?!!!I*E."4F^3:7&amp;E:8*8=GFU:8*@1U&amp;/=X6C8V"M&gt;7&gt;J&lt;CZM&gt;G.M98.T!!!-1UF'5'RV:WFO)'FO!!"B!0!!$!!!!!!!!!!"!!!!!!!!!!!!!!!!!!!!!A-!!(A!!!!!!!!!!!!!!!!!!!U,!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!%A!!$1!!!!Q!!!!!!!!!!!!!!1!$!!!!!!</Property>
 			<Property Name="NI.ClassItem.ExecutionSystem" Type="Int">-1</Property>

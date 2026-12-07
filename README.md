@@ -4,6 +4,67 @@ CIF plugin that reads and writes CAN frames on the same channel of a CSS Electro
 
 The read and write API comes from [CAN_RW_Core](https://github.com/CIF-Foundation/CAN_RW_Core) and [CAN_RW_CANsub](https://github.com/CIF-Foundation/CAN_RW_CANsub).
 
+## Use
+
+This is the one CIF plugin for the CANsub. Use it for read only, for write only, or for read
+and write on the same channel. The CANsub permits one connection for each channel, so use one
+plugin instance for each channel.
+
+| CIF channel | Direction | Content |
+| --- | --- | --- |
+| `CAN_Frames_TX` | input | messages to send; each message has a planned send time (`T_Out`) |
+| `CAN_Frames_RX` | output | received frames; with `Echo TX` on, also one frame for each sent frame |
+
+## Rules for the publisher of `CAN_Frames_TX`
+
+The plugin has no send rates of its own. It sends each message at the `T_Out` of the message.
+A stream with different rates (for example 20 Hz and 10 Hz) is made by the publisher.
+
+| Rule | Reason |
+| --- | --- |
+| Write the messages in the sequence of their `T_Out` | The plugin holds one message at a time. A message behind a later one is sent late |
+| One `T_Out` is for the whole message | Frames that must go out at different times need different messages |
+| Keep 2 ms or more between two send times if the plugin must also read | The plugin reads between sends. With 1 ms it sends but does not read |
+| Write each message 2 ms or more before its `T_Out` | With 1 ms no frame is lost, but frames are up to 0.36 ms late |
+| Send rate x lead time must be below 64 messages | The input FIFO has 64 slots with the default sizes |
+| At most 3 classic frames or 1 CAN FD frame with 64 data bytes in one message | The default message size is 120 bytes. A publisher that sets a larger size gets a larger FIFO |
+
+A message with a `T_Out` in the past is sent at once. It is not lost.
+
+## Messages and frames
+
+A message is one element of the `CAN_Frames_TX` FIFO. It holds one or more CAN frames (pcap
+packets, one after the other) and one `T_Out`.
+
+- The plugin sends all frames of one message together: one encode call and one send to the
+  device. The device puts them on the bus one after the other, in the same sequence.
+- Only the first frame is on the bus at `T_Out`. Each next frame follows as fast as the bus
+  permits (about 0.25 ms for a classic frame with 8 data bytes at 500 kbit/s).
+- The plugin does not combine separate messages. Two messages are two sends, also when they
+  have the same `T_Out`; the second goes out directly after the first.
+
+**Rule: put frames that are due at the same time in one message.** One message needs one
+loop cycle of the plugin and one send to the device. Two messages need two, and the plugin
+cannot read the channel between them. Example for 20 Hz and 10 Hz: each 100 ms the two frames
+are due together, so that message has two frames; the message 50 ms later has one.
+
+## Limits
+
+| Limit | Value | Where it comes from |
+| --- | --- | --- |
+| Frames in one message | 64 in the worst case (CAN FD frames with 64 data bytes). With more, the write gives an error | the send buffer of the class (`ws out`, 64 x 174 bytes). A correction is planned |
+| Size of one message | 120 bytes by default: 3 classic frames with 8 data bytes (32 bytes each), or 1 CAN FD frame with 64 data bytes (88 bytes) | default of the CIF CAN FIFO. A publisher that sets a larger size gets a larger FIFO |
+| Messages that can wait | 64 by default. Send rate x lead time must be below 64 | default of the CIF CAN FIFO (50, made 64 by the FIFO) |
+| Time between two send times | 2 ms or more if the plugin must also read; 1 ms does not work | the plugin reads between sends, with a guard time of 1.5 ms |
+| Lead time | write each message 2 ms or more before its `T_Out` | the plugin looks at the input FIFO each 1 ms |
+| Frames in one output message (`CAN_Frames_RX`) | 46 | setting `Frames to read` |
+| Plugin instances | one for each CANsub channel | the device permits one connection for each channel |
+
+Tested: messages with 1 frame, one send period up to 500 messages in each second, and up to
+3000 frames in each second on the bus; a message with 2 classic frames in a short test.
+Not tested yet: a message with more than 2 frames, a stream with mixed rates, CAN FD frames at
+a high rate.
+
 ## Build
 
 Open the LabVIEW projects in [`Build Library/`](Build%20Library/):

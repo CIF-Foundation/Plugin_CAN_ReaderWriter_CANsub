@@ -52,7 +52,7 @@ are due together, so that message has two frames; the message 50 ms later has on
 
 | Limit | Value | Where it comes from |
 | --- | --- | --- |
-| Frames in one message | 64 in the worst case (CAN FD frames with 64 data bytes). With more, the write gives an error | the send buffer of the class (`ws out`, 64 x 174 bytes). A correction is planned |
+| Frames in one message | No limit from the class since build 1.0.0.4 (class package 1.0.0.1): a large message is sent in several passes. The limit is the size of one message (next line) | before build 1.0.0.4: 64 frames in the worst case, then an error |
 | Size of one message | 120 bytes by default: 3 classic frames with 8 data bytes (32 bytes each), or 1 CAN FD frame with 64 data bytes (88 bytes) | default of the CIF CAN FIFO. A publisher that sets a larger size gets a larger FIFO |
 | Messages that can wait | 64 by default. Send rate x lead time must be below 64 | default of the CIF CAN FIFO (50, made 64 by the FIFO) |
 | Time between two send times | 2 ms or more if the plugin must also read; 1 ms does not work | the plugin reads between sends, with a guard time of 1.5 ms |

@@ -24,8 +24,8 @@ A stream with different rates (for example 20 Hz and 10 Hz) is made by the publi
 | --- | --- |
 | Write the messages in the sequence of their `T_Out` | The plugin holds one message at a time. A message behind a later one is sent late |
 | One `T_Out` is for the whole message | Frames that must go out at different times need different messages |
-| Keep 2 ms or more between two send times if the plugin must also read | The plugin reads between sends. With 1 ms it sends but does not read |
-| Write each message 2 ms or more before its `T_Out` | With 1 ms no frame is lost, but frames are up to 0.36 ms late |
+| A send period of 1 ms works, with reads (build 1.0.0.5 or later) | The plugin reads between sends and does not wait in a read. Tested: 60,000 sends at 1 ms, all 60,000 echoes read. Before build 1.0.0.5: 2 ms or more |
+| Write each message 0.5 ms or more before its `T_Out` (build 1.0.0.5 or later) | Tested down to 0.3 ms: 99 % of the frames are sent on time. A frame can be up to about 0.6 ms late when its send time is in the status call (one call in each second) or when the bus is busy. Before build 1.0.0.5: 2 ms or more |
 | Send rate x lead time must be below 64 messages | The input FIFO has 64 slots with the default sizes |
 | At most 3 classic frames or 1 CAN FD frame with 64 data bytes in one message | The default message size is 120 bytes. A publisher that sets a larger size gets a larger FIFO |
 
@@ -55,8 +55,9 @@ are due together, so that message has two frames; the message 50 ms later has on
 | Frames in one message | No limit from the class since build 1.0.0.4 (class package 1.0.0.1): a large message is sent in several passes. The limit is the size of one message (next line) | before build 1.0.0.4: 64 frames in the worst case, then an error |
 | Size of one message | 120 bytes by default: 3 classic frames with 8 data bytes (32 bytes each), or 1 CAN FD frame with 64 data bytes (88 bytes) | default of the CIF CAN FIFO. A publisher that sets a larger size gets a larger FIFO |
 | Messages that can wait | 64 by default. Send rate x lead time must be below 64 | default of the CIF CAN FIFO (50, made 64 by the FIFO) |
-| Time between two send times | 2 ms or more if the plugin must also read; 1 ms does not work | the plugin reads between sends, with a guard time of 1.5 ms |
-| Lead time | write each message 2 ms or more before its `T_Out` | the plugin looks at the input FIFO each 1 ms |
+| Time between two send times | 1 ms is tested (build 1.0.0.5 or later). No read starts in the last 0.3 ms before a send | setting `Guard (us)`, default 300; setting `Read Timeout (ms)`, default 0. Before build 1.0.0.5: 2 ms |
+| Lead time | 0.5 ms or more (tested down to 0.3 ms) | the plugin looks at the input FIFO each 0.1 ms when the bus is quiet, and after each read when it is not. Before build 1.0.0.5: 2 ms |
+| CPU load | 10 to 30 % of one core for the plugin process (measured, up to 2,500 frames/s on the bus) | the plugin sleeps 0.1 ms when a read gives no frame |
 | Frames in one output message (`CAN_Frames_RX`) | 46 | setting `Frames to read` |
 | Plugin instances | one for each CANsub channel | the device permits one connection for each channel |
 

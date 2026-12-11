@@ -25,7 +25,7 @@ A stream with different rates (for example 20 Hz and 10 Hz) is made by the publi
 | Write the messages in the sequence of their `T_Out` | The plugin holds one message at a time. A message behind a later one is sent late |
 | One `T_Out` is for the whole message | Frames that must go out at different times need different messages |
 | A send period of 1 ms works, with reads (build 1.0.0.5 or later) | The plugin reads between sends and does not wait in a read. Tested: 60,000 sends at 1 ms, all 60,000 echoes read. Before build 1.0.0.5: 2 ms or more |
-| Write each message 0.5 ms or more before its `T_Out` (build 1.0.0.5 or later) | Tested down to 0.3 ms: 99 % of the frames are sent on time. A frame can be up to about 0.6 ms late when its send time is in the status call (one call in each second) or when the bus is busy. Before build 1.0.0.5: 2 ms or more |
+| Write each message 0.5 ms or more before its `T_Out` (build 1.0.0.5 or later) | Tested down to 0.3 ms: 99 % of the frames are sent on time. A frame can be up to about 0.6 ms late when its send time is in the status call (one call in each second) or when the bus is busy. Since build 1.0.0.7 the status call is made only when the next send is more than 2 ms away (and at the latest after 5 s): 55 % to 78 % fewer of these late frames in the tests. Before build 1.0.0.5: 2 ms or more |
 | Send rate x lead time must be below 64 messages | The input FIFO has 64 slots with the default sizes |
 | At most 3 classic frames or 1 CAN FD frame with 64 data bytes in one message | The default message size is 120 bytes. A publisher that sets a larger size gets a larger FIFO |
 

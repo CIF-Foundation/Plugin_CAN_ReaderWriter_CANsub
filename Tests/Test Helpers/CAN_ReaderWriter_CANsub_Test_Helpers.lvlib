@@ -8,10 +8,12 @@
 
 </Property>
 	<Item Name="SubVIs" Type="Folder">
+		<Item Name="Check Echo.vi" Type="VI" URL="../SubVIs/Check Echo.vi"/>
 		<Item Name="Create Test Channels.vi" Type="VI" URL="../SubVIs/Create Test Channels.vi"/>
 		<Item Name="Invert Channel Direction.vi" Type="VI" URL="../SubVIs/Invert Channel Direction.vi"/>
 		<Item Name="Latency Summary.vi" Type="VI" URL="../SubVIs/Latency Summary.vi"/>
 		<Item Name="Link Test Channels.vi" Type="VI" URL="../SubVIs/Link Test Channels.vi"/>
+		<Item Name="Make Test Payload.vi" Type="VI" URL="../SubVIs/Make Test Payload.vi"/>
 	</Item>
 	<Item Name="Typedefs" Type="Folder">
 		<Item Name="Latency Summary.ctl" Type="VI" URL="../Typedef/Latency Summary.ctl"/>

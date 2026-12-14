@@ -139,7 +139,9 @@ This table is read from the encoder code; these cases are not tested on a bench.
 | One frame in each message: classic frames with 0 to 8 data bytes; CAN FD frames with 0 to 8, 12, 16, 20, 24, 32, 48 and 64 data bytes, with and without bit rate switch; 100 sends in each second | Tested. Length, data and frame type were examined on the bus and in the echo |
 | Classic frames at 1,000 sends in each second | Tested |
 | Received CAN FD frames: up to 4,000 frames in each second (8 data bytes) and 2,000 (64 data bytes) | Tested, no frame lost |
-| CAN FD sends at more than 100 sends in each second | Not tested yet |
+| CAN FD sends at 1,000 sends in each second, data lengths 8 to 64 | Tested, no frame lost, each echo correct |
+| Frames with an 11-bit ID and with a 29-bit ID | Tested |
+| A message with a `T_Out` in the past | Tested: sent at once; 0.15 ms (median) from the write to the frame on the bus |
 | Several CAN FD frames in one message | Not tested yet |
 
 ## Rules for the publisher of `CAN_Frames_TX`
@@ -157,7 +159,8 @@ A stream with different rates (for example 20 Hz and 10 Hz) is made by the publi
 | Send rate x lead time must be below 64 messages | The input FIFO has 64 slots with the default sizes |
 | At most 3 classic frames or 1 CAN FD frame with 64 data bytes in one message | The default message size is 120 bytes. A publisher that sets a larger size gets a larger FIFO |
 
-A message with a `T_Out` in the past is sent at once. It is not lost.
+A message with a `T_Out` in the past is sent at once. It is not lost. Measured: the frame is on
+the bus 0.15 ms (median) after the write, 0.54 ms at most, on a free bus.
 
 ## Messages and frames
 

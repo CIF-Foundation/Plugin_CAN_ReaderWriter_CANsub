@@ -15,6 +15,132 @@ plugin instance for each channel.
 | `CAN_Frames_TX` | input | messages to send; each message has a planned send time (`T_Out`) |
 | `CAN_Frames_RX` | output | received frames; with `Echo TX` on, also one frame for each sent frame |
 
+## Configuration: what has an effect
+
+The plugin configuration sets the channel and the timing of the plugin. It does not set the
+content or the type of the frames that the plugin sends. The port configuration is the common
+CIF typedef, which was made for NI-XNET; the CANsub class does not implement all of its values.
+
+### Values that have an effect
+
+| Value | What it sets |
+| --- | --- |
+| `Interface` | Device address and channel, as `host/channel` (channel 1 to 4) |
+| `Baud Rate` | Nominal bit rate |
+| `Mode` | Only the data bit rate: with `CAN FD` the data bit rate is `FD Baud Rate`; with `CAN 2.0` it is equal to `Baud Rate`. `Mode` does not limit the frame types (see the caution below) |
+| `FD Baud Rate` | Data bit rate, when `Mode` is `CAN FD` |
+| `Echo TX` | On: each sent and acknowledged frame comes back on `CAN_Frames_RX` |
+| `Filter` (allow list, deny list) | Which received IDs go to `CAN_Frames_RX`. The filter is in software; the device accepts all frames |
+| `Guard (us)`, `Wake Offset (us)`, `Read Timeout (ms)`, `Frames to read` | Timing of the send and read loop. Keep the defaults if you have no measured reason to change them |
+| `Common` (priority, processor, external clock) | Loop priority, CPU, and the time base of `T_Out` |
+
+### Values that have no effect in this version
+
+| Value | What occurs |
+| --- | --- |
+| `BRS Enabled` | The bit rate switch flag of each frame decides |
+| `ISO Mode` | The device uses its own CAN FD format |
+| `Temination On` | Nothing. Termination is a part of the bus hardware |
+| `Subordinate` | Nothing. The channel is always an active node that acknowledges frames |
+| `One Shot` | Nothing. The device sends a frame again until it gets an acknowledge |
+| `ACK Errors` (statistic) | Stays 0. With `Echo TX` on, the echo frames show which sends got an acknowledge |
+
+### What is set elsewhere
+
+| Item | Set by |
+| --- | --- |
+| ID, 11-bit or 29-bit ID, data, data length | The publisher of `CAN_Frames_TX`, for each frame |
+| Classic frame or CAN FD frame, bit rate switch | The publisher, for each frame: the `FD Flags` byte of the SocketCAN header in the pcap packet (see below) |
+| Send time (`T_Out`), send rates, cyclic traffic | The publisher |
+| Frames from the CIF Manager GUI or a gRPC client (`SendCanMessage`) | The user. These frames are sent at once, with no `T_Out` |
+| Sample points (80 % for the nominal and the data bit rate) | Fixed in the class `CAN RW CANsub` |
+| Automatic recovery from Bus Off (on), listen only (off) | Fixed in the class |
+| Termination, cables, a second node that acknowledges | Bus hardware |
+
+The `FD Flags` byte of each pcap packet gives the frame type: 0 = classic frame, 4 = CAN FD
+frame, 5 = CAN FD frame with bit rate switch. The plugin sends each frame as this byte says. A
+packet with more than 8 data bytes and a byte value of 0 is rejected and counted, not sent.
+With the CIF converter `Flatten XNET CAN to pcap CAN.vi`, the frame types `CAN 2.0 Data`,
+`CAN FD Data` and `CAN FD+BRS Data` always give the correct byte. The generic type `CAN Data`
+takes it from the interface mode of the class object that does the conversion, so set an
+explicit frame type when the bus has nodes of different types.
+
+**Caution:** `Mode` = `CAN 2.0` does not stop a CAN FD frame. If a publisher or a GUI user sends
+a CAN FD frame on a bus with classic-only nodes, those nodes send error frames and the bus
+traffic is disturbed. Make sure that the publisher sends only frame types that all nodes on
+the bus accept. A check in the plugin is planned.
+
+## For authors of a publisher plugin
+
+A publisher is a plugin whose output channel is linked to `CAN_Frames_TX`, for example an
+emulation plugin. This section gives the content of a message. The two sections after it give
+the timing rules and the behaviour with several frames in one message.
+
+### Content of one message
+
+- Data: a byte array with one or more pcap packets, one after the other, with no pcap file
+  header. One packet is one CAN frame.
+- Time stamps of the message: `T_Out` is the planned send time in ns, in the time of the CIF
+  function `Get System Time.vi`, with `ClockID` 0. External clocks are not tested.
+
+| Bytes of a packet | Content |
+| --- | --- |
+| 0 to 7 | Time of the packet. Not used for sending; the send time is `T_Out` |
+| 8 to 11 | Captured length = 8 + number of data bytes (8 to 72) |
+| 12 to 15 | Original length (same value) |
+| 16 to 19 | CAN ID word: the ID in bits 0 to 28; bit 31 = 1 for a 29-bit ID |
+| 20 | Number of data bytes |
+| 21 | `FD Flags`: 0 = classic frame, 4 = CAN FD frame, 5 = CAN FD frame with bit rate switch |
+| 22 to 23 | 0 |
+| 24 and up | Data bytes |
+
+Bytes 16 to 23 are the SocketCAN header. Do not build the packets by hand: use the CIF VIs
+(`Flatten XNET CAN to pcap CAN.vi`, or the class `pcap_Parse_Build_CIF`). They give the byte
+order that the plugin expects.
+
+### Frame type
+
+The publisher sets the frame type of each frame. The plugin sends each frame as `FD Flags`
+says; the plugin setting `Mode` does not change or examine it.
+
+- With `Flatten XNET CAN to pcap CAN.vi`, use the explicit frame types `CAN 2.0 Data`,
+  `CAN FD Data` and `CAN FD+BRS Data`. The result of the generic type `CAN Data` depends on the
+  interface mode of the converter object.
+- Send only frame types that all nodes on the bus accept. A CAN FD frame on a bus with
+  classic-only nodes gives error frames.
+- Valid data lengths: 0 to 8 for a classic frame; 0 to 8, 12, 16, 20, 24, 32, 48 and 64 for a
+  CAN FD frame. Other lengths are not tested: do not send them.
+
+### What the plugin rejects
+
+A rejected frame is counted and not sent; the other frames of the message are sent.
+
+| Packet | Result |
+| --- | --- |
+| More than 8 data bytes with `FD Flags` = 0 | Rejected |
+| More than 64 data bytes | Rejected |
+| An 11-bit ID above x7FF | Rejected |
+| Remote frame or error frame (bit 30 or bit 29 of the ID word) | Rejected |
+| Captured length below 8 or above 72 | Error for the full message. Make sure that this cannot occur |
+
+This table is read from the encoder code; these cases are not tested on a bench.
+
+### Not done by the plugin
+
+- No cyclic sending. The publisher writes one message for each send.
+- No checksum and no counter (end-to-end protection). The publisher calculates them before
+  it writes the frame.
+
+### Test state (2026-12-13, build 1.0.0.7, 500 kbit/s and 2 Mbit/s)
+
+| Case | State |
+| --- | --- |
+| One frame in each message: classic, CAN FD and CAN FD with bit rate switch, 8 data bytes, 100 sends in each second | Tested |
+| Classic frames at 1,000 sends in each second | Tested |
+| Received CAN FD frames: up to 4,000 frames in each second (8 data bytes) and 2,000 (64 data bytes) | Tested, no frame lost |
+| Sends of frames with 64 data bytes | Not tested yet |
+| Several CAN FD frames in one message | Not tested yet |
+
 ## Rules for the publisher of `CAN_Frames_TX`
 
 The plugin has no send rates of its own. It sends each message at the `T_Out` of the message.
@@ -26,6 +152,7 @@ A stream with different rates (for example 20 Hz and 10 Hz) is made by the publi
 | One `T_Out` is for the whole message | Frames that must go out at different times need different messages |
 | A send period of 1 ms works, with reads (build 1.0.0.5 or later) | The plugin reads between sends and does not wait in a read. Tested: 60,000 sends at 1 ms, all 60,000 echoes read. Before build 1.0.0.5: 2 ms or more |
 | Write each message 0.5 ms or more before its `T_Out` (build 1.0.0.5 or later) | Tested down to 0.3 ms: 99 % of the frames are sent on time. A frame can be up to about 0.6 ms late when its send time is in the status call (one call in each second) or when the bus is busy. Since build 1.0.0.7 the status call is made only when the next send is more than 2 ms away (and at the latest after 5 s): 55 % to 78 % fewer of these late frames in the tests. Before build 1.0.0.5: 2 ms or more |
+| `T_Out` is the earliest send time, not an exact one | If the bus is in use, the frame waits for the end of the frame that is on the bus. Measured: up to 0.4 ms behind a CAN FD frame with 64 data bytes and bit rate switch, up to 1.3 ms behind one with no bit rate switch |
 | Send rate x lead time must be below 64 messages | The input FIFO has 64 slots with the default sizes |
 | At most 3 classic frames or 1 CAN FD frame with 64 data bytes in one message | The default message size is 120 bytes. A publisher that sets a larger size gets a larger FIFO |
 

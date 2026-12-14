@@ -105,7 +105,8 @@ says; the plugin setting `Mode` does not change or examine it.
 
 - With `Flatten XNET CAN to pcap CAN.vi`, use the explicit frame types `CAN 2.0 Data`,
   `CAN FD Data` and `CAN FD+BRS Data`. The result of the generic type `CAN Data` depends on the
-  interface mode of the converter object.
+  interface mode of the converter object (with a default converter object it is a classic
+  frame).
 - Send only frame types that all nodes on the bus accept. A CAN FD frame on a bus with
   classic-only nodes gives error frames.
 - Valid data lengths: 0 to 8 for a classic frame; 0 to 8, 12, 16, 20, 24, 32, 48 and 64 for a
@@ -131,14 +132,14 @@ This table is read from the encoder code; these cases are not tested on a bench.
 - No checksum and no counter (end-to-end protection). The publisher calculates them before
   it writes the frame.
 
-### Test state (2026-12-13, build 1.0.0.7, 500 kbit/s and 2 Mbit/s)
+### Test state (2026-12-14, build 1.0.0.7, 500 kbit/s and 2 Mbit/s)
 
 | Case | State |
 | --- | --- |
-| One frame in each message: classic, CAN FD and CAN FD with bit rate switch, 8 data bytes, 100 sends in each second | Tested |
+| One frame in each message: classic frames with 0 to 8 data bytes; CAN FD frames with 0 to 8, 12, 16, 20, 24, 32, 48 and 64 data bytes, with and without bit rate switch; 100 sends in each second | Tested. Length, data and frame type were examined on the bus and in the echo |
 | Classic frames at 1,000 sends in each second | Tested |
 | Received CAN FD frames: up to 4,000 frames in each second (8 data bytes) and 2,000 (64 data bytes) | Tested, no frame lost |
-| Sends of frames with 64 data bytes | Not tested yet |
+| CAN FD sends at more than 100 sends in each second | Not tested yet |
 | Several CAN FD frames in one message | Not tested yet |
 
 ## Rules for the publisher of `CAN_Frames_TX`

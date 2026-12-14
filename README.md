@@ -132,6 +132,36 @@ This table is read from the encoder code; these cases are not tested on a bench.
 - No checksum and no counter (end-to-end protection). The publisher calculates them before
   it writes the frame.
 
+### J1939: a task of the publisher
+
+The plugin and the device handle J1939 traffic as raw classic CAN frames with a 29-bit ID.
+They have no J1939 function. A publisher that sends J1939 messages must do this:
+
+| Item | Task of the publisher |
+| --- | --- |
+| ID | Build the 29-bit ID from priority, PGN (with the destination address for PDU1 format) and source address. Give it as one number with the 29-bit flag (bit 31 of the ID word) |
+| Frame type | Use `CAN 2.0 Data` (classic frame), also when the plugin `Mode` is `CAN FD`. A CAN FD frame on a J1939 bus gives error frames |
+| Data | 8 data bytes, with the signals placed as the database says |
+| Messages above 8 data bytes | Make the transport protocol frames (TP.CM, then TP.DT) and keep their timing rules. Each frame with its own send time is its own message with its own `T_Out`. For RTS/CTS the publisher must also read the answers of the other node from `CAN_Frames_RX` |
+| Address claim, requests | Make and answer these frames, if the bench must act as a J1939 node |
+| Counters and checksums | Calculate them for each send |
+
+What the plugin gives: each frame on the bus at its `T_Out` (or when the bus is free after
+that), and, with `Echo TX` on, each sent and acknowledged frame back on `CAN_Frames_RX` with
+the device time. All received frames come on `CAN_Frames_RX` with their 29-bit ID; the split
+of the ID and the assembly of transport protocol messages are tasks of the consumer.
+
+Notes:
+
+- The plugin does not examine J1939 content. A frame with a wrong ID or wrong data is sent as
+  it is. Use the echo to compare what was sent with what was planned.
+- The receive filter is a list of IDs. It has no mask, so a filter for one PGN from all source
+  addresses is a task of the consumer.
+- The class uses a sample point of 80 % for all bit rates, with no setting for it in this
+  version. Check what your bus needs, most of all at 250 kbit/s.
+- Tested: classic frames with a 29-bit ID at 500 kbit/s. Not tested: 250 kbit/s, transport
+  protocol sequences, a real J1939 node on the bus.
+
 ### Test state (2026-12-14, build 1.0.0.7, 500 kbit/s and 2 Mbit/s)
 
 | Case | State |

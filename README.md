@@ -174,6 +174,43 @@ Notes:
 | A message with a `T_Out` in the past | Tested: sent at once; 0.15 ms (median) from the write to the frame on the bus |
 | Several CAN FD frames in one message | Not tested yet |
 
+## CAN status and status errors
+
+Since build 1.0.0.8 the plugin reads the channel status from the device (REST call
+`GET /api/can/{channel}`) in its gRPC server loop, not in the data loop. A slow status call
+thus delays only the gRPC answers, not the frames.
+
+| Item | Behaviour |
+| --- | --- |
+| Rate | One call in each second while the plugin is in Execute. After a failed call, the next one comes after 5 s |
+| Before the start and after the stop | No call. The plugin does not connect to the device while it is in Listening |
+| Result | `Comm State` and the two error counters of the CAN status (`GetCANStatus`, plugin UI). The values are up to about 1.5 s old |
+| Time limit of one call | 500 ms. A gRPC request to the plugin can wait that long when the device does not answer |
+| Monitor Doubles 1 to 4 | Longest status call (us), time of day of the last call above 2 ms (s), number of calls above 2 ms, duration of the last one (us). The first call of a run takes about 80 ms, because it opens the HTTPS connection |
+
+The plugin leaves Execute with one of these errors:
+
+| Error | Text | Cause | What to do |
+| --- | --- | --- | --- |
+| 5303 | No good status from the device. Last call error: (code) | 12 status calls in sequence failed (about 60 s), or no result came for 60 s. Code 56 is a time-out | Look at the network and the REST interface of the device (`curl -k https://<address>/api/can/1`). Then start the plugin again |
+| 5304 | The device reports the channel as stopped (the connection was closed) | The device closed the channel: a different client took it, the channel was closed by a REST call, or the device started again | Make sure that no other client uses the channel. Then start the plugin again |
+
+Notes:
+
+- These errors are in the error list of the CIF Manager ("Monitoring and Errors" > "Query All
+  Errors") and in `cif_error.log`. The plugin status table does not show them.
+- Error 5303 stops the plugin also when the frames still flow. This is the policy of the class
+  `CAN RW CANsub`, copied into the plugin.
+- The status call needs the root certificate of the device. Its path is a constant in the
+  plugin (`Class/gRPC/Status Call.vi`): `/usr/lib/cif/cansub_root_cert.crt` on Linux,
+  `C:\Program Files\CIF_Foundation\Libraries\cansub_root_cert.crt` on Windows. The class has
+  the same two paths. If the class package changes them, change them here also.
+
+Tested with build 1.0.0.8 (2026-12-17): no packet to the device before the start and in
+Listening; one call in each second during a run; stop and start of the same instance three
+times with no error; error 5303 54 s after the status connection was blocked, with the frames
+still sent until then.
+
 ## Rules for the publisher of `CAN_Frames_TX`
 
 The plugin has no send rates of its own. It sends each message at the `T_Out` of the message.
@@ -184,7 +221,7 @@ A stream with different rates (for example 20 Hz and 10 Hz) is made by the publi
 | Write the messages in the sequence of their `T_Out` | The plugin holds one message at a time. A message behind a later one is sent late |
 | One `T_Out` is for the whole message | Frames that must go out at different times need different messages |
 | A send period of 1 ms works, with reads (build 1.0.0.5 or later) | The plugin reads between sends and does not wait in a read. Tested: 60,000 sends at 1 ms, all 60,000 echoes read. Before build 1.0.0.5: 2 ms or more |
-| Write each message 0.5 ms or more before its `T_Out` (build 1.0.0.5 or later) | Tested down to 0.3 ms: 99 % of the frames are sent on time. A frame can be up to about 0.6 ms late when its send time is in the status call (one call in each second) or when the bus is busy. Since build 1.0.0.7 the status call is made only when the next send is more than 2 ms away (and at the latest after 5 s): 55 % to 78 % fewer of these late frames in the tests. Before build 1.0.0.5: 2 ms or more |
+| Write each message 0.5 ms or more before its `T_Out` (build 1.0.0.5 or later) | Tested down to 0.3 ms: 99 % of the frames are sent on time. A frame can be up to about 0.6 ms late: about one frame in each second (a limit of the device, see "Limits"), or when the bus is busy. Since build 1.0.0.8 the status call of the plugin does not delay frames (see "CAN status and status errors"). Before build 1.0.0.5: 2 ms or more |
 | `T_Out` is the earliest send time, not an exact one | If the bus is in use, the frame waits for the end of the frame that is on the bus. Measured: up to 0.4 ms behind a CAN FD frame with 64 data bytes and bit rate switch, up to 1.3 ms behind one with no bit rate switch |
 | Send rate x lead time must be below 64 messages | The input FIFO has 64 slots with the default sizes |
 | At most 3 classic frames or 1 CAN FD frame with 64 data bytes in one message | The default message size is 120 bytes. A publisher that sets a larger size gets a larger FIFO |
@@ -221,6 +258,7 @@ are due together, so that message has two frames; the message 50 ms later has on
 | CPU load | 10 to 30 % of one core for the plugin process (measured, up to 2,500 frames/s on the bus) | the plugin sleeps 0.1 ms when a read gives no frame |
 | Frames in one output message (`CAN_Frames_RX`) | 46 | setting `Frames to read` |
 | Plugin instances | one for each CANsub channel | the device permits one connection for each channel |
+| Frames late on the bus | About one frame in each second is 0.3 to 0.6 ms late. At a send period of 10 ms that is about one frame in 30 s; at 1 ms, about 40 frames in 60 s | Measured with build 1.0.0.8 on one device (firmware 02.05.00): the packet leaves the computer on time, and the frame is late on the bus. The cause is in the device; the question to the manufacturer is open |
 
 Tested: messages with 1 frame, one send period up to 500 messages in each second, and up to
 3000 frames in each second on the bus; a message with 2 classic frames in a short test.

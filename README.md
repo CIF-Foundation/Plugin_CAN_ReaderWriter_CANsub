@@ -29,12 +29,16 @@ CIF typedef, which was made for NI-XNET; the CANsub class does not implement all
 | `Baud Rate` | Nominal bit rate |
 | `Mode` | Only the data bit rate: with `CAN FD` the data bit rate is `FD Baud Rate`; with `CAN 2.0` it is equal to `Baud Rate`. `Mode` does not limit the frame types (see the caution below) |
 | `FD Baud Rate` | Data bit rate, when `Mode` is `CAN FD` |
+| `Nominal Sample Point (%)`, `Data Sample Point (%)` | Sample point of the nominal and the data bit rate, in percent. Default 80. Build 1.0.0.9 or later (see "Bit rates and sample points") |
 | `Echo TX` | On: each sent and acknowledged frame comes back on `CAN_Frames_RX` |
 | `Filter` (allow list, deny list) | Which received IDs go to `CAN_Frames_RX`. The filter is in software; the device accepts all frames |
 | `Guard (us)`, `Wake Offset (us)`, `Read Timeout (ms)`, `Frames to read` | Timing of the send and read loop. Keep the defaults if you have no measured reason to change them |
 | `Common` (priority, processor, external clock) | Loop priority, CPU, and the time base of `T_Out` |
 
 ### Values that have no effect in this version
+
+Since build 1.0.0.9 the plugin UI does not show the first five values of this table. They are
+still in the configuration (the common CIF typedef and the JSON keys did not change).
 
 | Value | What occurs |
 | --- | --- |
@@ -45,6 +49,28 @@ CIF typedef, which was made for NI-XNET; the CANsub class does not implement all
 | `One Shot` | Nothing. The device sends a frame again until it gets an acknowledge |
 | `ACK Errors` (statistic) | Stays 0. With `Echo TX` on, the echo frames show which sends got an acknowledge |
 
+### Bit rates and sample points
+
+| Item | Rule |
+| --- | --- |
+| `Baud Rate` | 1,000,000 bit/s maximum |
+| `FD Baud Rate` | 5,000,000 bit/s maximum (limit of the device). Examined only when `Mode` is `CAN FD` |
+| NI custom (coded) bit rate values | Not supported. They are above the limits and give error 5305 |
+| Sample points | 50 % minimum. The device clock is 80 MHz, so the real value is the nearest one that the bit timing can give: 70 % at 2 Mbit/s is exact, 80 % at 5 Mbit/s becomes 81.25 % |
+| Real values | Not reported by the plugin. Read them from the device: `GET /api/can/{channel}/phy` gives `seg1` and `seg2`; sample point = (1 + `seg1`) / (1 + `seg1` + `seg2`) |
+
+A value that is not permitted gives an error at the start. The plugin does not go to Execute:
+
+| Error | Text | Cause |
+| --- | --- | --- |
+| 5305 | CAN RW CANsub: a bit rate is above the limit (nominal 1000000 bit/s, data 5000000 bit/s). ... Baud Rate / FD Baud Rate received: (values) | A bit rate above the limit |
+| 5001 | invalid bit rate or sample point input | A sample point below 50 %, or a bit rate that the C library of the class does not accept. The text does not show the value |
+
+Tested with build 1.0.0.9 (2026-12-18, 500 kbit/s and 2 Mbit/s): the default gives the same bit
+timing as the builds before; 75 % and 70 % give the calculated bit timing, with 3,000 of 3,000
+frames good; 10 % gives error 5001; 2,000,000 bit/s nominal gives error 5305. Not tested: a
+configuration JSON from an older build that has no sample point keys.
+
 ### What is set elsewhere
 
 | Item | Set by |
@@ -53,7 +79,6 @@ CIF typedef, which was made for NI-XNET; the CANsub class does not implement all
 | Classic frame or CAN FD frame, bit rate switch | The publisher, for each frame: the `FD Flags` byte of the SocketCAN header in the pcap packet (see below) |
 | Send time (`T_Out`), send rates, cyclic traffic | The publisher |
 | Frames from the CIF Manager GUI or a gRPC client (`SendCanMessage`) | The user. These frames are sent at once, with no `T_Out` |
-| Sample points (80 % for the nominal and the data bit rate) | Fixed in the class `CAN RW CANsub` |
 | Automatic recovery from Bus Off (on), listen only (off) | Fixed in the class |
 | Termination, cables, a second node that acknowledges | Bus hardware |
 
@@ -157,8 +182,8 @@ Notes:
   it is. Use the echo to compare what was sent with what was planned.
 - The receive filter is a list of IDs. It has no mask, so a filter for one PGN from all source
   addresses is a task of the consumer.
-- The class uses a sample point of 80 % for all bit rates, with no setting for it in this
-  version. Check what your bus needs, most of all at 250 kbit/s.
+- The default sample point is 80 % for all bit rates. Check what your bus needs, most of all
+  at 250 kbit/s, and set `Nominal Sample Point (%)` (build 1.0.0.9 or later).
 - Tested: classic frames with a 29-bit ID at 500 kbit/s. Not tested: 250 kbit/s, transport
   protocol sequences, a real J1939 node on the bus.
 
@@ -274,6 +299,9 @@ Open the LabVIEW projects in [`Build Library/`](Build%20Library/):
 | `CAN_ReaderWriter_CANsub_BuildWin.lvproj` | Windows plugin packed library |
 | `CAN_ReaderWriter_CANsub_BuildRT.lvproj` | Real-time plugin packed library |
 | `CIF_CAN_ReaderWriter_CANsub_UI.lvproj` | Plugin UI packed library |
+
+Build 1.0.0.9 or later needs the VI package `CAN RW CANsub` 0.1.1.10 or later (it has
+`Set Sample Points.vi`).
 
 The gRPC service definition is [`Grpc/proto/cif_can_readerwriter_cansub_plugin.proto`](Grpc/proto/cif_can_readerwriter_cansub_plugin.proto).
 

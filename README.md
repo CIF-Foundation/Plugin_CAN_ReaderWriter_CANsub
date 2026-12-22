@@ -32,7 +32,8 @@ CIF typedef, which was made for NI-XNET; the CANsub class does not implement all
 | `Nominal Sample Point (%)`, `Data Sample Point (%)` | Sample point of the nominal and the data bit rate, in percent. Default 80. Build 1.0.0.9 or later (see "Bit rates and sample points") |
 | `Echo TX` | On: each sent and acknowledged frame comes back on `CAN_Frames_RX` |
 | `Filter` (allow list, deny list) | Which received IDs go to `CAN_Frames_RX`. The filter is in software; the device accepts all frames |
-| `Guard (us)`, `Wake Offset (us)`, `Read Timeout (ms)`, `Frames to read` | Timing of the send and read loop. Keep the defaults if you have no measured reason to change them |
+| `Guard (us)`, `Wake Offset (us)`, `Frames to read` | Timing of the send and read loop. Keep the defaults if you have no measured reason to change them |
+| `Read Timeout (ms)` | How the plugin waits for received frames. 0 (default): it does not wait in a read and looks at the channel each 0.1 ms. 1: it waits in the read for up to 1 ms, which uses less CPU (build 1.0.0.11 or later). See "Read Timeout (ms): two modes" |
 | `Common` (priority, processor, external clock) | Loop priority, CPU, and the time base of `T_Out` |
 
 ### Values that have no effect in this version
@@ -245,14 +246,46 @@ A stream with different rates (for example 20 Hz and 10 Hz) is made by the publi
 | --- | --- |
 | Write the messages in the sequence of their `T_Out` | The plugin holds one message at a time. A message behind a later one is sent late |
 | One `T_Out` is for the whole message | Frames that must go out at different times need different messages |
-| A send period of 1 ms works, with reads (build 1.0.0.5 or later) | The plugin reads between sends and does not wait in a read. Tested: 60,000 sends at 1 ms, all 60,000 echoes read. Before build 1.0.0.5: 2 ms or more |
-| Write each message 0.5 ms or more before its `T_Out` (build 1.0.0.5 or later) | Tested down to 0.3 ms: 99 % of the frames are sent on time. A frame can be up to about 0.6 ms late: about one frame in each second (a limit of the device, see "Limits"), or when the bus is busy. Since build 1.0.0.8 the status call of the plugin does not delay frames (see "CAN status and status errors"). Before build 1.0.0.5: 2 ms or more |
+| A send period of 1 ms works, with reads (build 1.0.0.5 or later, `Read Timeout (ms)` = 0) | The plugin reads between sends and does not wait in a read. Tested: 60,000 sends at 1 ms, all 60,000 echoes read. Before build 1.0.0.5: 2 ms or more |
+| Write each message 0.5 ms or more before its `T_Out` (build 1.0.0.5 or later, `Read Timeout (ms)` = 0). With `Read Timeout (ms)` = 1: 2 ms or more | Tested down to 0.3 ms: 99 % of the frames are sent on time. A frame can be up to about 0.6 ms late: about one frame in each second (a limit of the device, see "Limits"), or when the bus is busy. Since build 1.0.0.8 the status call of the plugin does not delay frames (see "CAN status and status errors"). Before build 1.0.0.5: 2 ms or more |
 | `T_Out` is the earliest send time, not an exact one | If the bus is in use, the frame waits for the end of the frame that is on the bus. Measured: up to 0.4 ms behind a CAN FD frame with 64 data bytes and bit rate switch, up to 1.3 ms behind one with no bit rate switch |
 | Send rate x lead time must be below 64 messages | The input FIFO has 64 slots with the default sizes |
 | At most 3 classic frames or 1 CAN FD frame with 64 data bytes in one message | The default message size is 120 bytes. A publisher that sets a larger size gets a larger FIFO |
 
 A message with a `T_Out` in the past is sent at once. It is not lost. Measured: the frame is on
 the bus 0.15 ms (median) after the write, 0.54 ms at most, on a free bus.
+
+## `Read Timeout (ms)`: two modes
+
+The value sets how the plugin waits for received frames between two sends.
+
+| | `Read Timeout (ms)` = 0 (default) | `Read Timeout (ms)` = 1 |
+| --- | --- | --- |
+| How it waits | A read returns at once. With no frame, the plugin sleeps 0.1 ms and reads again | A read waits for a frame for up to 1 ms |
+| CPU, one instance with no traffic | 12.5 % of one core | 3.5 % of one core |
+| When a received frame is read | Up to 0.1 ms after it came | When it comes (about 0.04 to 0.05 ms earlier in the median) |
+| Write each message before its `T_Out` by | 0.5 ms or more | 2 ms or more |
+| Send period of 1 ms | Tested | Not tested |
+| Use it for | Short lead times, fast send periods | Instances that only read, and senders that write their messages 2 ms or more before `T_Out`. Several instances on one computer |
+
+Why the lead time is longer with the value 1: the plugin looks for a new message between two
+reads. While a read waits, a new message is not seen for up to 1 ms.
+
+Since build 1.0.0.11 a read does not run past a send: when a message waits for its `T_Out`, the
+read time is limited to the time that is left before the guard window (`Guard (us)`) of that
+message. Before build 1.0.0.11 the value 1 made sends late (measured: 0.33 ms in the median, up
+to 1.2 ms), so use the value 1 only with build 1.0.0.11 or later, or for an instance that does
+not send.
+
+Measured with build 1.0.0.11 (2026-12-22, one run of 6,000 frames at 10 ms for each line, bus
+at 500 kbit/s, a second node that sends each 7 ms):
+
+| `Read Timeout (ms)` | Lead time | Send time error median / 99 % / max (us) | Full loop median / 99 % (us) |
+| --- | --- | --- | --- |
+| 0 | 100 ms | -9 / 243 / 376 | 724 / 849 |
+| 0 | 2 ms | -9 / 216 / 396 | 731 / 866 |
+| 1 | 100 ms | -9 / 243 / 572 | 680 / 834 |
+| 1 | 2 ms | -9 / 27 / 382 | 672 / 834 |
 
 ## Messages and frames
 
@@ -279,8 +312,8 @@ are due together, so that message has two frames; the message 50 ms later has on
 | Size of one message | 120 bytes by default: 3 classic frames with 8 data bytes (32 bytes each), or 1 CAN FD frame with 64 data bytes (88 bytes) | default of the CIF CAN FIFO. A publisher that sets a larger size gets a larger FIFO |
 | Messages that can wait | 64 by default. Send rate x lead time must be below 64 | default of the CIF CAN FIFO (50, made 64 by the FIFO) |
 | Time between two send times | 1 ms is tested (build 1.0.0.5 or later). No read starts in the last 0.3 ms before a send | setting `Guard (us)`, default 300; setting `Read Timeout (ms)`, default 0. Before build 1.0.0.5: 2 ms |
-| Lead time | 0.5 ms or more (tested down to 0.3 ms) | the plugin looks at the input FIFO each 0.1 ms when the bus is quiet, and after each read when it is not. Before build 1.0.0.5: 2 ms |
-| CPU load | 10 to 30 % of one core for the plugin process (measured, up to 2,500 frames/s on the bus) | the plugin sleeps 0.1 ms when a read gives no frame |
+| Lead time | 0.5 ms or more (tested down to 0.3 ms) with `Read Timeout (ms)` = 0. 2 ms or more with `Read Timeout (ms)` = 1 (tested at 2 ms and 100 ms) | the plugin looks at the input FIFO each 0.1 ms when the bus is quiet, and after each read when it is not. Before build 1.0.0.5: 2 ms |
+| CPU load | `Read Timeout (ms)` = 0: 10 to 30 % of one core for the plugin process (measured, up to 2,500 frames/s on the bus); 12.5 % for one instance with no traffic. `Read Timeout (ms)` = 1: about 3.5 % for one instance with no traffic (measured, build 1.0.0.11) | with the value 0 the plugin sleeps 0.1 ms when a read gives no frame; with the value 1 it waits in the read |
 | Frames in one output message (`CAN_Frames_RX`) | 46 | setting `Frames to read` |
 | Plugin instances | one for each CANsub channel | the device permits one connection for each channel |
 | Frames late on the bus | About one frame in each second is 0.3 to 0.6 ms late. At a send period of 10 ms that is about one frame in 30 s; at 1 ms, about 40 frames in 60 s | Measured with build 1.0.0.8 on one device (firmware 02.05.00): the packet leaves the computer on time, and the frame is late on the bus. The cause is in the device; the question to the manufacturer is open |
